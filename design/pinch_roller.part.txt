@@ -1,0 +1,14 @@
+partdown 3
+part "Pinch roller" {
+  material "PETG"
+  color "#1f6fb5"
+  made by print
+  or made by print(process: "SLS"), material "PA12"
+
+  // Roller with a centre rib that presses the line onto the groove floor
+  sketch half on xz {
+    profile = polygon([[2.85 mm, -3.9 mm], [5 mm, -3.9 mm], [5 mm, -1.6 mm], [7.5 mm, -1.2 mm], [7.5 mm, 1.2 mm], [5 mm, 1.6 mm], [5 mm, 3.9 mm], [2.85 mm, 3.9 mm]])
+  }
+  roller = revolve(half, axis: y)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

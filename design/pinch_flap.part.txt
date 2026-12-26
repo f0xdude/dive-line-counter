@@ -1,0 +1,32 @@
+partdown 3
+part "Pinch flap" {
+  material "PETG"
+  color "#f2c230"
+  made by print
+  or made by print(process: "SLS"), material "PA12"
+
+  // Thumb flap that hinges on the back plate and swings down over the line
+  sketch body_plan on yz(15.5 mm) {
+    barrel = circle(r: 5.5 mm, center: [18.5 mm, 75 mm])
+    pad = rect(43.5 mm, 8.2 mm, center: [-3.25 mm, 72.9 mm], corner: 2.5 mm)
+  }
+  body = extrude(body_plan, 26.5 mm)
+  // why: two fat lugs between the plates carry the roller pin on both sides
+  sketch lug_plan on yz(23 mm) {
+    front_lug = rect(5.6 mm, 11.5 mm, center: [-3.2 mm, 71.25 mm], corner: 1.5 mm)
+    back_lug = rect(5 mm, 11.5 mm, center: [11 mm, 71.25 mm], corner: 1.5 mm)
+  }
+  lugs = extrude(lug_plan, 11.5 mm)
+  sketch window_plan on xy { window = rect(16.2 mm, 8.8 mm, center: [28.75 mm, 4 mm]) }
+  window = cut(window_plan)
+  frame hinge_bore = place(origin: [49 mm, 18.5 mm, 75 mm], z: [1, 0, 0])
+  hinge_hole = hole(hinge_bore, at: [0, 0], d: 6.6 mm, depth: 41 mm)
+  frame pin_bore = place(origin: [28.75 mm, -26 mm, 72.15 mm], z: [0, -1, 0])
+  pin_hole = hole(pin_bore, at: [0, 0], d: 5.3 mm, depth: 38.5 mm)
+  // Grip ridges for a gloved thumb
+  sketch ridge_plan on yz(15.5 mm) { ridges = repeat(rect(2.5 mm, 1.2 mm), at: [[-20 mm, 77.4 mm], [-15 mm, 77.4 mm], [-10 mm, 77.4 mm]]) }
+  ridges = extrude(ridge_plan, 26.5 mm)
+  frame hinge = place(origin: [15.5 mm, 18.5 mm, 75 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame roller_seat = place(origin: [28.75 mm, 4 mm, 72.15 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame pin_seat = place(origin: [28.75 mm, -25 mm, 72.15 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

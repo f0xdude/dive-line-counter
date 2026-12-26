@@ -1,0 +1,34 @@
+partdown 3
+part "Line drive wheel" {
+  material "PETG"
+  color "#1f6fb5"
+  made by print
+  or made by print(process: "SLS"), material "PA12"
+
+  param line_d = 2.5 mm in 2..3 mm "Line thickness"
+  param per_turn = 100 mm "Line fed per turn"
+  param bore_d = 10.7 mm in 10.4..11.2 mm "Axle hole (axle is 10)"
+  param module = 2.5 mm "Tooth size (module)"
+  // why: the line's middle must run at 100 mm per turn, so the groove floor sits half a line lower
+  let floor_r = per_turn / (2 * pi) - line_d / 2
+  let rim_r = 18 mm
+  // why: one kick tooth on a plain disc; it moves the tenths star one tooth per turn
+  sketch kick_plan on xy(0.5 mm) {
+    kick = (gear(12, module: module, backlash: 0.5 mm) & polygon([[0, 0], [24 mm, 6.4 mm], [24 mm, -6.4 mm]]) & circle(r: 16.8 mm)) + circle(r: 11.8 mm) - circle(d: bore_d)
+  }
+  kick = extrude(kick_plan, 5 mm)
+  sketch wheel_plan on xy(5.5 mm) { wheel = circle(r: rim_r) - circle(d: bore_d) }
+  wheel = extrude(wheel_plan, 8.5 mm)
+  // Deep groove with a flat floor, so 2 to 3 mm line runs at nearly the same radius
+  sketch groove_plan on xz {
+    groove = polygon([[floor_r, 8.2 mm], [floor_r, 11.8 mm], [rim_r + 1 mm, 13 mm], [rim_r + 1 mm, 7 mm]])
+  }
+  groove = cut(groove_plan, axis: y)
+  // why: cross ribs on the groove floor bite into the braid so wet line cannot skid
+  sketch rib_plan on xy(8 mm) { ribs = spin(circle(d: 1.5 mm, center: [floor_r, 0]), count: 30) }
+  ribs = extrude(rib_plan, 4 mm)
+  // Spacer sleeve up to the front plate
+  sketch sleeve_plan on xy(14 mm) { sleeve = circle(r: 7 mm) - circle(d: bore_d) }
+  sleeve = extrude(sleeve_plan, 13.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

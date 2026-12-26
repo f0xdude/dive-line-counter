@@ -1,0 +1,44 @@
+partdown 3
+part "Metres dial" {
+  material "PETG"
+  color "#f4f1e6"
+  made by print
+  or made by print(process: "SLS"), material "PA12"
+  param bore_d = 10.7 mm in 10.4..11.2 mm "Axle hole (axle is 10)"
+  param module = 2.5 mm "Tooth size (module)"
+  let disc_r = 20 mm
+
+  // Click disc at the back: the back plate's tongue seats in its dimples
+  sketch click_plan on xy(0.5 mm) { click_disc = circle(r: 12 mm) - circle(d: bore_d) }
+  click_disc = extrude(click_plan, 5.5 mm)
+  clicks = hole(click_disc.start, at: ring(center: [0, 0], d: 18 mm, count: 10), d: 0.8 mm, depth: 1.2 mm, countersink_d: 3.6 mm, countersink_angle: 120 deg)
+  // why: one carry tooth on a plain disc; it passes the tens star once per turn (at 9 -> 0).
+  // why: it is timed to rest clear of the star at 0, so the tens dial can be zeroed by hand
+  sketch carry_plan on xy(6 mm) {
+    carry = turn((gear(13, module: module, backlash: 0.5 mm) & polygon([[0, 0], [24.3 mm, 5.97 mm], [24.3 mm, -5.97 mm]]) & circle(r: 17.4 mm)) + circle(r: 13.1 mm), 149.5 deg) - circle(d: bore_d)
+  }
+  carry = extrude(carry_plan, 8.5 mm)
+  // Star gear: the tenths dial's carry tooth kicks it one tooth per metre
+  sketch star_plan on xy(14.5 mm) { star = gear(10, module: module) - circle(d: bore_d) }
+  star = extrude(star_plan, 5.5 mm)
+  // why: ten thumb scallops, one per digit, so a gloved thumb can roll the dial
+  sketch face_plan on xy(20 mm) {
+    rim = circle(r: disc_r) - spin(circle(r: 3.2 mm, center: [21.7 mm, 0]), count: 10) - circle(d: bore_d)
+  }
+  face = extrude(face_plan, 3.5 mm)
+  sketch number_plan on face.end {
+    d0 = turn(text("0", height: 6.5 mm, font: bold, at: [0, 10.8 mm], align: center), 0 deg)
+    d1 = turn(text("1", height: 6.5 mm, font: bold, at: [0, 10.8 mm], align: center), 36 deg)
+    d2 = turn(text("2", height: 6.5 mm, font: bold, at: [0, 10.8 mm], align: center), 72 deg)
+    d3 = turn(text("3", height: 6.5 mm, font: bold, at: [0, 10.8 mm], align: center), 108 deg)
+    d4 = turn(text("4", height: 6.5 mm, font: bold, at: [0, 10.8 mm], align: center), 144 deg)
+    d5 = turn(text("5", height: 6.5 mm, font: bold, at: [0, 10.8 mm], align: center), 180 deg)
+    d6 = turn(text("6", height: 6.5 mm, font: bold, at: [0, 10.8 mm], align: center), 216 deg)
+    d7 = turn(text("7", height: 6.5 mm, font: bold, at: [0, 10.8 mm], align: center), 252 deg)
+    d8 = turn(text("8", height: 6.5 mm, font: bold, at: [0, 10.8 mm], align: center), 288 deg)
+    d9 = turn(text("9", height: 6.5 mm, font: bold, at: [0, 10.8 mm], align: center), 324 deg)
+    all = d0 + d1 + d2 + d3 + d4 + d5 + d6 + d7 + d8 + d9
+  }
+  numbers = cut(number_plan, depth: 0.8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

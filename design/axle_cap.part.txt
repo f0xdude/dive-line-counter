@@ -1,0 +1,25 @@
+partdown 3
+part "Axle cap" {
+  material "PETG"
+  color "#f07f1c"
+  made by print
+  or made by print(process: "SLS"), material "PA12"
+
+  param cap_d = 26 mm in 24..30 mm "Cap diameter at the plate"
+  param cap_h = 9 mm in 9..11 mm "Cap height"
+  // why: smooth dome over the axle end and its key, so loose guideline slides off instead of hooking; print it top face down
+  sketch dome_plan on xz {
+    half = polygon([[5.15 mm, 0], [cap_d / 2, 0], [8 mm, -cap_h], [5.15 mm, -cap_h]], corner: [0, 0, 2.5 mm, 0])
+  }
+  dome = revolve(dome_plan, axis: y)
+  // why: closed tunnel for the wedge key, with a 1.6 mm floor under it and a 2 mm roof over it, so no open groove can catch line
+  sketch tunnel_plan on xz { tunnel = rect(3.6 mm, 5.4 mm, center: [0, -4.3 mm]) }
+  key_tunnel = cut(tunnel_plan)
+  // why: relief so the metres dial's click tongue in the back plate can flex under the cap
+  sketch relief_plan on xy { relief = rect(7.9 mm, 30 mm, center: [-9.55 mm, 0]) }
+  tongue_relief = cut(relief_plan, depth: 1.5 mm)
+  // why: peg into the back plate keeps the relief over the tongue
+  sketch peg_plan on xy { peg = circle(d: 5 mm, center: [9.5 mm, 0]) }
+  peg = extrude(peg_plan, 3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

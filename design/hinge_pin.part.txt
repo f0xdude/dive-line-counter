@@ -1,0 +1,14 @@
+partdown 3
+part "Hinge pin" {
+  material "PETG"
+  color "#2b2f36"
+  made by print
+  or made by print(process: "SLS"), material "PA12"
+
+  // Push-fit hinge pin for the pinch flap; print it lying down
+  sketch pin_plan on xy(-40 mm) { pin = circle(d: 6 mm) }
+  pin = extrude(pin_plan, 40 mm)
+  sketch head_plan on xy { head = circle(d: 10 mm) }
+  head = extrude(head_plan, 2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
