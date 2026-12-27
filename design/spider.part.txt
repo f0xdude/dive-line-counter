@@ -1,0 +1,17 @@
+partdown 3
+part "Click spider" {
+  material "PETG"
+  color "#f2c230"
+  made by print(walls: 6, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  param key_turn = 0 deg in -18..18 deg "Key turned against the arms"
+  // why: two thick flat spring arms, relaxed when their noses sit in the star's notches; they flex only while a dial is clicked round by thumb
+  sketch plan on xy {
+    arm = ((circle(r: 16.6 mm) - circle(r: 12.6 mm)) & polygon([[0, 0], [30 mm, 0 mm], [27.145 mm, 12.773 mm], [19.123 mm, 23.115 mm], [7.461 mm, 29.057 mm], [-5.621 mm, 29.469 mm], [-17.634 mm, 24.271 mm]])) + ((circle(r: 16.6 mm) - circle(r: 9.5 mm)) & polygon([[0, 0], [30 mm, 0 mm], [29.109 mm, 7.258 mm]])) + circle(r: 1.5 mm, center: [-9.787 mm, 13.47 mm])
+    spider = circle(r: 10.5 mm) + spin(arm, count: 2) - turn(circle(r: 7.95 mm) & rect(30 mm, 13.9 mm), key_turn)
+  }
+  spider = extrude(plan, 3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(spider.start, at: [0, 0])
+}

@@ -1,23 +1,23 @@
 partdown 3
 part "Axle pin" {
   material "PETG"
-  color "#2b2f36"
-  made by print
+  color "#f07f1c"
+  made by print(walls: 6, infill: 100)
   or made by print(process: "SLS"), material "PA12"
 
   param d = 10 mm in 8..12 mm "Axle diameter"
   // Shaft runs from behind the back plate to the front plate; print it lying down
   // why: the back end stops level with the top of its domed cap, so no stud stands proud to hook loose line
-  sketch shaft_plan on xy(-13 mm) { shaft = circle(d: d) }
-  shaft = extrude(shaft_plan, 45 mm)
-  sketch head_plan on xy(32 mm) { head = circle(d: 16 mm) }
+  sketch shaft_plan on xy(-30.35 mm) { shaft = circle(d: d) }
+  shaft = extrude(shaft_plan, 51.7 mm)
+  sketch head_plan on xy(21.35 mm) { head = circle(d: 16 mm) }
   head = extrude(head_plan, 3 mm)
   // why: the head's rim is bevelled into a low button, so line slides over it
   head_rim = chamfer(edges(head.end, head.sides), 2 mm)
   // why: slot for the wedge key that locks the axle behind the back plate, no screws; the key lies inside the cap
-  sketch slot_plan on xz { key_slot = rect(3.3 mm, 4.8 mm, center: [0, -7.8 mm]) }
+  sketch slot_plan on xz { key_slot = rect(3.3 mm, 4.8 mm, center: [0, -25.15 mm]) }
   key_slot = cut(slot_plan)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  frame key_seat = place(origin: [0, 0, -7.9 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame cap_seat = place(origin: [0, 0, -4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame key_seat = place(origin: [0, 0, -25.25 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame cap_seat = place(origin: [0, 0, -21.35 mm], z: [0, 0, 1], x: [1, 0, 0])
 }

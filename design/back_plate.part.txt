@@ -2,57 +2,54 @@ partdown 3
 part "Back plate" {
   material "PETG"
   color "#f07f1c"
-  made by print
+  made by print(walls: 4, infill: 40)
   or made by print(process: "SLS"), material "PA12"
 
   param plate_t = 4 mm in 3..6 mm "Plate thickness"
-  // Back plate with three thumb notches in the bottom edge for the dial rims
-  sketch plate_plan on xz(-18 mm) {
-    outline = rect(107 mm, 73.5 mm, center: [1.5 mm, 31.25 mm], corner: 8 mm) - slot(from: [-28.75 mm, -12 mm], to: [-28.75 mm, -2 mm], width: 18 mm) - slot(from: [0 mm, -12 mm], to: [0 mm, -2 mm], width: 18 mm) - slot(from: [28.75 mm, -12 mm], to: [28.75 mm, -2 mm], width: 18 mm)
-  }
+  // Back plate: flat outside to print on, thumb notches in the bottom edge for the dial rims, tall end for the line wheel
+  // why: the notch in the top edge lets the flap's back lug swing clear as the flap lifts
+  sketch plate_plan on xz(-21.35 mm) { outline = polygon([[-58 mm, -6 mm], [59 mm, -6 mm], [59 mm, 78 mm], [4 mm, 78 mm], [4 mm, 50 mm], [-46 mm, 50 mm], [-46 mm, 62 mm], [-58 mm, 62 mm]], corner: 5 mm) - slot(from: [-32.857 mm, -14 mm], to: [-32.857 mm, -4 mm], width: 20 mm) - slot(from: [0 mm, -14 mm], to: [0 mm, -4 mm], width: 20 mm) - slot(from: [32.857 mm, -14 mm], to: [32.857 mm, -4 mm], width: 20 mm) - rect(15 mm, 9 mm, center: [32.857 mm, 77 mm], corner: 1 mm) }
   plate = extrude(plate_plan, plate_t)
   // Chunky spacer posts and feet, printed in one piece with the plate
-  sketch post_plan on xz(-14 mm) {
-    posts = repeat(circle(r: 4.5 mm), at: [[-43.125 mm, -0.6 mm], [-14.375 mm, -0.6 mm], [14.375 mm, -0.6 mm], [43.125 mm, -0.6 mm], [-19 mm, 56 mm]])
-    left_block = rect(13 mm, 17 mm, center: [-45.5 mm, 58.5 mm], corner: 2 mm)
-    right_block = rect(6.5 mm, 17 mm, center: [51.25 mm, 58.5 mm], corner: 2 mm)
+  sketch post_plan on xz(-17.35 mm) {
+    posts = repeat(circle(r: 4.5 mm), at: [[-53.5 mm, -1.5 mm], [-16.428 mm, -1.5 mm], [16.428 mm, -1.5 mm], [54.5 mm, -1.5 mm], [-53.5 mm, 45.2 mm], [-16.428 mm, 45.2 mm]])
+    left_block = rect(6.5 mm, 24 mm, center: [7.25 mm, 66 mm], corner: 1.5 mm)
+    right_block = rect(4.5 mm, 24 mm, center: [56.75 mm, 66 mm], corner: 1.5 mm)
+    eye_block = rect(12 mm, 12 mm, center: [-52 mm, 56 mm], corner: 3 mm)
   }
-  posts = extrude(post_plan, 28 mm)
+  posts = extrude(post_plan, 34.7 mm)
   // Pegs that key into the front plate
-  sketch peg_plan on xz(14 mm) {
-    pegs = repeat(circle(d: 6 mm), at: [[-43.125 mm, -0.6 mm], [-14.375 mm, -0.6 mm], [14.375 mm, -0.6 mm], [43.125 mm, -0.6 mm], [-19 mm, 56 mm]])
-  }
+  sketch peg_plan on xz(17.35 mm) { pegs = repeat(circle(d: 6 mm), at: [[-53.5 mm, -1.5 mm], [-16.428 mm, -1.5 mm], [16.428 mm, -1.5 mm], [54.5 mm, -1.5 mm], [-53.5 mm, 45.2 mm], [-16.428 mm, 45.2 mm], [7.25 mm, 66 mm], [-52 mm, 56 mm]]) }
   pegs = extrude(peg_plan, 4 mm)
-  // why: V fairleads at both ends steer the line into the wheel groove
+  // why: bosses hold the tens and metres stacks forward in their layers
+  sketch boss_plan on xz(-17.35 mm) { bosses = circle(r: 8.8 mm, center: [-32.857 mm, 22 mm]) + circle(r: 8.8 mm, center: [0 mm, 22 mm]) }
+  bosses = extrude(boss_plan, 5.1 mm)
+  // why: V fairleads at both sides of the wheel steer the line into its groove
   sketch fairlead_plan on yz {
-    vee = polygon([[2.2 mm, 61.8 mm], [5.8 mm, 61.8 mm], [11.5 mm, 70 mm], [-3.5 mm, 70 mm]])
+    vee = polygon([[0.65 mm, 69.2 mm], [4.25 mm, 69.2 mm], [10 mm, 79 mm], [-5.1 mm, 79 mm]])
   }
   fairlead = cut(fairlead_plan)
-  // Hinge knuckles for the pinch flap
-  sketch knuckle_a_plan on yz(9 mm) { knuckle = circle(r: 6.5 mm, center: [18.5 mm, 75 mm]) + rect(4 mm, 17 mm, center: [16 mm, 66.5 mm]) + rect(6 mm, 8 mm, center: [17 mm, 71 mm]) }
-  knuckle_a = extrude(knuckle_a_plan, 6 mm)
-  sketch knuckle_b_plan on yz(42.5 mm) { knuckle = circle(r: 6.5 mm, center: [18.5 mm, 75 mm]) + rect(4 mm, 17 mm, center: [16 mm, 66.5 mm]) + rect(6 mm, 8 mm, center: [17 mm, 71 mm]) }
-  knuckle_b = extrude(knuckle_b_plan, 6 mm)
-  frame hinge_bore = place(origin: [49 mm, 18.5 mm, 75 mm], z: [1, 0, 0])
-  hinge_hole = hole(hinge_bore, at: [0, 0], d: 6.4 mm, depth: 41 mm)
-  axle_holes = hole(plate.end, at: [[-28.75 mm, 20 mm], [0 mm, 20 mm], [28.75 mm, 20 mm], [28.75 mm, 47.5 mm]], d: 10.3 mm)
-  // why: each axle cap has a peg in one of these, so its relief stays over the click tongue
-  cap_peg_holes = hole(plate.end, at: [[-19.25 mm, 20 mm], [9.5 mm, 20 mm], [38.25 mm, 20 mm], [38.25 mm, 47.5 mm]], d: 5.4 mm)
+  frame bore_tens = place(origin: [-32.857 mm, 21.35 mm, 22 mm], z: [0, 1, 0])
+  hole_tens = hole(bore_tens, at: [0, 0], d: 10.3 mm)
+  frame bore_metres = place(origin: [0 mm, 21.35 mm, 22 mm], z: [0, 1, 0])
+  hole_metres = hole(bore_metres, at: [0, 0], d: 10.3 mm)
+  frame bore_tenths = place(origin: [32.857 mm, 21.35 mm, 22 mm], z: [0, 1, 0])
+  hole_tenths = hole(bore_tenths, at: [0, 0], d: 10.3 mm)
+  frame bore_wheel = place(origin: [32.857 mm, 21.35 mm, 54.857 mm], z: [0, 1, 0])
+  hole_wheel = hole(bore_wheel, at: [0, 0], d: 10.3 mm)
+  // why: each axle cap has a peg in one of these, so it cannot spin
+  frame peg_face = place(origin: [0, 21.35 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
+  cap_peg_holes = hole(peg_face, at: [[-23.357 mm, -22 mm], [9.5 mm, -22 mm], [42.357 mm, -22 mm], [42.357 mm, -54.857 mm]], d: 5.4 mm, depth: 4.05 mm)
   // Lanyard eye through the top left block
-  frame lanyard_bore = place(origin: [-45.5 mm, -14 mm, 61 mm], z: [0, -1, 0])
-  lanyard = hole(lanyard_bore, at: [0, 0], d: 7 mm, depth: 32 mm)
-  // why: thick click tongue for the metres dial, slit into the plate; it is relaxed when seated
-  sketch tongue_plan on plate.end {
-    slit = stroke([[-12 mm, 60 mm], [-12 mm, 16 mm], [-6 mm, 16 mm], [-6 mm, 60 mm]], width: 1 mm)
-  }
-  tongue_slit = cut(tongue_plan)
-  sketch bump_plan on xz(-14 mm) { bump = circle(d: 2.8 mm, center: [-9 mm, 20 mm]) }
-  bump = extrude(bump_plan, 1.2 mm)
-  bump_tip = chamfer(edges(bump.end, bump.sides), 0.9 mm)
+  frame lanyard_bore = place(origin: [-52 mm, -21.35 mm, 56 mm], z: [0, -1, 0])
+  lanyard = hole(lanyard_bore, at: [0, 0], d: 7 mm)
   frame world_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  frame ax_tens = place(origin: [-28.75 mm, 14 mm, 20 mm], z: [0, -1, 0], x: [1, 0, 0])
-  frame ax_metres = place(origin: [0 mm, 14 mm, 20 mm], z: [0, -1, 0], x: [1, 0, 0])
-  frame ax_tenths = place(origin: [28.75 mm, 14 mm, 20 mm], z: [0, -1, 0], x: [1, 0, 0])
-  frame ax_wheel = place(origin: [28.75 mm, 14 mm, 47.5 mm], z: [0, -1, 0], x: [1, 0, 0])
-  frame hinge = place(origin: [15.5 mm, 18.5 mm, 75 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame ax_tens = place(origin: [-32.857 mm, 0, 22 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame ax_metres = place(origin: [0 mm, 0, 22 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame ax_tenths = place(origin: [32.857 mm, 0, 22 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame ax_wheel = place(origin: [32.857 mm, 0, 54.857 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame st_tens = place(origin: [-32.857 mm, 12.05 mm, 22 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame st_metres = place(origin: [0 mm, 2.25 mm, 22 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame st_tenths = place(origin: [32.857 mm, 16.95 mm, 22 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(plate.start, at: [0, 0])
 }

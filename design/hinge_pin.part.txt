@@ -1,14 +1,13 @@
 partdown 3
 part "Hinge pin" {
   material "PETG"
-  color "#2b2f36"
-  made by print
+  color "#f07f1c"
+  made by print(walls: 6, infill: 100)
   or made by print(process: "SLS"), material "PA12"
 
-  // Push-fit hinge pin for the pinch flap; print it lying down
-  sketch pin_plan on xy(-40 mm) { pin = circle(d: 6 mm) }
-  pin = extrude(pin_plan, 40 mm)
-  sketch head_plan on xy { head = circle(d: 10 mm) }
-  head = extrude(head_plan, 2 mm)
+  // Push-fit hinge pin for the pinch flap, flush at both ends; print it lying down
+  // why: the cone head sinks into the right knuckle so nothing stands proud for line to hook on; the two fatter bands are the push fits in the knuckles, and the flap turns on the slimmer middle
+  sketch pin_plan on xz { half = polygon([[0, -52.9 mm], [2.65 mm, -52.9 mm], [3.15 mm, -52.4 mm], [3.15 mm, -47.9 mm], [3 mm, -47.6 mm], [3 mm, -6.5 mm], [3.15 mm, -6.2 mm], [3.15 mm, -1.2 mm], [4.2 mm, 0], [0, 0]]) }
+  pin = revolve(pin_plan, axis: y)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
