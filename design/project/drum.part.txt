@@ -1,0 +1,60 @@
+partdown 3
+part "Number drum" {
+  material "PETG"
+  color "#f4f1e8"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: two teeth turn the next pinion a quarter turn, once per turn of this part
+  sketch seg_plan on xy(0.00 mm) {
+    core = circle(r: 14.00 mm)
+    teeth = turn(gear(20, module: 1.6 mm, backlash: 0.50 mm), 259.0 deg) & circle(r: 17.36 mm) & polygon([[0, 0], [-14.7759 mm, -18.9123 mm], [-10.5209 mm, -21.5711 mm], [-5.8061 mm, -23.2871 mm], [-0.8376 mm, -23.9854 mm]])
+    outline = core + teeth
+  }
+  carry_teeth = extrude(seg_plan, 3.00 mm)
+  // why: the pinion's long teeth ride on this ring, which holds the next drum still between carries
+  sketch lock_plan on xy(3.00 mm) {
+    rim = circle(r: 17.40 mm) - polygon([[0, 0], [-11.6354 mm, -20.9909 mm], [-8.2085 mm, -22.5526 mm], [-4.5794 mm, -23.5591 mm]])
+    core = circle(r: 14.00 mm)
+    teeth = turn(gear(20, module: 1.6 mm, backlash: 0.50 mm), 259.0 deg) & circle(r: 17.36 mm) & polygon([[0, 0], [-14.7759 mm, -18.9123 mm], [-10.5209 mm, -21.5711 mm], [-5.8061 mm, -23.2871 mm], [-0.8376 mm, -23.9854 mm]])
+    outline = rim + core + teeth
+  }
+  lock_ring = extrude(lock_plan, 2.50 mm)
+  // why: bevels steer the pinion's teeth back in when the knob is pushed home
+  ring_lead = chamfer(edges(lock_ring.start, lock_ring.sides), 0.4 mm)
+  tooth_lead = chamfer(edges(carry_teeth.start, carry_teeth.sides), 0.4 mm)
+  // why: the 45 degree cone lets the lock ring print over the barrel with no supports
+  sketch cone_plan on xz { half = polygon([[0, 5.3 mm], [14 mm, 5.3 mm], [14 mm, 5.5 mm], [17.40 mm, 5.5 mm], [14 mm, 8.9 mm], [0, 8.9 mm]]) }
+  cone = revolve(cone_plan, axis: y)
+  sketch barrel_plan on xy(8.7 mm) { rim_outer = circle(r: 14 mm) }
+  barrel = extrude(barrel_plan, 6.8 mm)
+  // Twenty teeth driven by the pinion on the right
+  sketch gear_plan on xy(15.3 mm) { teeth = turn(gear(20, module: 1.6 mm, backlash: 0.50 mm), 5.0 deg) & circle(r: 16.80 mm) }
+  drum_gear = extrude(gear_plan, 4.60 mm)
+  // why: bearing lands at both ends, and a free ring-shaped pocket between them where the reset peg rests
+  sketch bore_plan on xz { half = polygon([[0, -1 mm], [6.35 mm, -1 mm], [6.35 mm, 2.5 mm], [10.40 mm, 6.55 mm], [10.40 mm, 17.4 mm], [6.35 mm, 17.4 mm], [6.35 mm, 21 mm], [0, 21 mm]]) }
+  bore = cut(bore_plan, axis: y)
+  // why: the reset peg slides in beside this rib and carries the drum round to 0; its point prints with no supports and steers a drum that stopped mid-step
+  frame fin_base = place(origin: [10.3955 mm, 3.2777 mm, 0], z: [-0.95372, -0.30071, 0], x: [0, 0, 1])
+  sketch fin_plan on fin_base { rib = polygon([[5.000 mm, -1.2419 mm], [10.600 mm, -1.2419 mm], [11.800 mm, 0], [10.600 mm, 1.2419 mm], [5.000 mm, 1.2419 mm]]) }
+  reset_rib = extrude(fin_plan, 3.30 mm, draft: 6.5 deg)
+  // why: the shaft's pegs, with their wider feet, pass the lands through this keyway when the drum slides on
+  sketch key_plan on xy { key = polygon([[0, 0], [-23.9552 mm, -1.4652 mm], [-22.8892 mm, -7.2169 mm], [-20.4634 mm, -12.5400 mm]]) & circle(r: 10.40 mm) + turn(rect(7.5 mm, 5.2 mm, center: [3.75 mm, 0]), 197.5 deg) }
+  keyway = cut(key_plan)
+  sketch digit_plan on xz {
+    d0 = move(turn(text("0", height: 7 mm, font: bold, at: [0, -3.5 mm], align: center), 90 deg), by: [32.987 mm, 12.100 mm])
+    d1 = move(turn(text("1", height: 7 mm, font: bold, at: [0, -3.5 mm], align: center), 90 deg), by: [24.190 mm, 12.100 mm])
+    d2 = move(turn(text("2", height: 7 mm, font: bold, at: [0, -3.5 mm], align: center), 90 deg), by: [15.394 mm, 12.100 mm])
+    d3 = move(turn(text("3", height: 7 mm, font: bold, at: [0, -3.5 mm], align: center), 90 deg), by: [6.597 mm, 12.100 mm])
+    d4 = move(turn(text("4", height: 7 mm, font: bold, at: [0, -3.5 mm], align: center), 90 deg), by: [-2.199 mm, 12.100 mm])
+    d5 = move(turn(text("5", height: 7 mm, font: bold, at: [0, -3.5 mm], align: center), 90 deg), by: [-10.996 mm, 12.100 mm])
+    d6 = move(turn(text("6", height: 7 mm, font: bold, at: [0, -3.5 mm], align: center), 90 deg), by: [-19.792 mm, 12.100 mm])
+    d7 = move(turn(text("7", height: 7 mm, font: bold, at: [0, -3.5 mm], align: center), 90 deg), by: [-28.588 mm, 12.100 mm])
+    d8 = move(turn(text("8", height: 7 mm, font: bold, at: [0, -3.5 mm], align: center), 90 deg), by: [-37.385 mm, 12.100 mm])
+    d9 = move(turn(text("9", height: 7 mm, font: bold, at: [0, -3.5 mm], align: center), 90 deg), by: [41.783 mm, 12.100 mm])
+  }
+  numerals = cut(digit_plan, depth: 0.6 mm, wrap: barrel.side(rim_outer.rim))
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 19.90 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

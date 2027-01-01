@@ -1,0 +1,29 @@
+partdown 3
+part "Reset knob" {
+  material "PETG"
+  color "#e07a3f"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: eight deep scallops give a gloved hand something to turn and pull
+  sketch knob_plan on xy { outline = circle(r: 15 mm) - spin(circle(r: 3.4 mm, center: [15.3364 mm, 6.3525 mm]), count: 8) }
+  grip = extrude(knob_plan, 8.90 mm)
+  rim = chamfer(edges(grip.start, grip.sides), 1 mm)
+  inner_rim = chamfer(edges(grip.end, grip.sides), 0.4 mm)
+  // why: the bore's flat takes the turning force from the shaft's flat
+  sketch bore_plan on xy(8.90 mm) { socket = circle(d: 12.3 mm) & rect(15.3 mm, 24 mm, center: [2.5 mm, 0]) }
+  socket = cut(bore_plan, depth: 7.90 mm)
+  // why: one M3 screw crosses the shaft's notch and holds the knob on
+  sketch way_plan on xy(4.450 mm) { profile = polygon([[6 mm, -16 mm], [9.2 mm, -16 mm], [9.2 mm, -8 mm], [7.7 mm, -6.5 mm], [7.7 mm, 9 mm], [6 mm, 9 mm]]) }
+  screw_way = cut(way_plan, axis: y, at: 6 mm)
+  sketch nut_plan on xy(8.90 mm) { slot = rect(5.8 mm, 2.7 mm, center: [6 mm, 6.9 mm]) }
+  nut_slot = cut(nut_plan, depth: 7.85 mm)
+  // why: the knob pulls out only with this arrow straight up; from there one clockwise turn zeroes the drums
+  sketch mark_plan on xy(0.6 mm) { arrow = polygon([[13.6 mm, 0], [9 mm, -2.8 mm], [9 mm, 2.8 mm]]) }
+  home_arrow = cut(mark_plan, depth: 0.6 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seat = place(origin: [6 mm, -8 mm, 4.450 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame nut_seat = place(origin: [6 mm, 5.7 mm, 4.450 mm], z: [0, 1, 0], x: [0, 0, 1])
+  frame print_bed = place(grip.start, at: [0, 0])
+}

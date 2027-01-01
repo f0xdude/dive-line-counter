@@ -1,0 +1,36 @@
+partdown 3
+part "Knob guard" {
+  material "PETG"
+  color "#1f6f8b"
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: this ring stands on the left wall around the link plate; when the knob is pulled the plate rises inside it, so no gap opens behind the knob for line to get into
+  sketch guard_plan on xy {
+    around = slot(from: [0, 0], to: [23.04 mm, 0], width: 33.50 mm, end_width: 24.50 mm)
+    wall_flat = polygon([[-0.3219 mm, 33.3728 mm], [39.7091 mm, 2.0972 mm], [10.8346 mm, -34.8605 mm], [-19.5913 mm, -11.0892 mm], [-21.6921 mm, 6.0202 mm]], corner: [5.4 mm, 5.4 mm, 5.4 mm, 3.4 mm, 3.4 mm])
+    outline = around & wall_flat
+  }
+  guard = extrude(guard_plan, 6.30 mm)
+  top_bevel = chamfer(edges(guard.end, guard.sides), 0.8 mm)
+  sketch room_plan on xy { room = slot(from: [0, 0], to: [23.04 mm, 0], width: 28.70 mm, end_width: 19.90 mm) }
+  plate_room = cut(room_plan)
+  // why: with the knob pulled, the link plate's screw passes over the ring here
+  sketch notch_plan on xy(6.30 mm) { notch = rect(7.5 mm, 7 mm, center: [25.94 mm, 11 mm]) }
+  screw_notch = cut(notch_plan, depth: 0.7 mm)
+  // why: two tabs reach 7.5 mm into the wall, more than the ring can lift under a pulled knob, so it cannot come off
+  sketch tab_plan on xy {
+    back = rect(7.00 mm, 2.20 mm, center: [14.000 mm, -13.067 mm], turn: 11.263 deg)
+    front = rect(7.00 mm, 2.20 mm, center: [14.000 mm, 13.067 mm], turn: -11.263 deg)
+  }
+  tabs = extrude(tab_plan, 7.50 mm, down: true)
+  // rough: slightly fatter bands are the push fit; sand them if tight
+  sketch band_plan on xy(-0.6 mm) {
+    back = rect(7.00 mm, 2.50 mm, center: [14.000 mm, -13.067 mm], turn: 11.263 deg)
+    front = rect(7.00 mm, 2.50 mm, center: [14.000 mm, 13.067 mm], turn: -11.263 deg)
+  }
+  grip_bands = extrude(band_plan, 3.4 mm, down: true)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 6.30 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,18 @@
+partdown 3
+part "Hinge pin" {
+  material "PETG"
+  color "#c9ced6"
+  made by print(walls: 6, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: two flats let it print lying down, with its layers running along the pin
+  sketch pin_plan on xy { round = circle(d: 5.00 mm) & rect(9.00 mm, 4.20 mm) }
+  pin_body = extrude(pin_plan, 33.60 mm)
+  // rough: slightly fatter bands are the push fit; sand them if tight
+  sketch band0_plan on xy(0.40 mm) { band = circle(d: 5.30 mm) & rect(9.00 mm, 4.20 mm) }
+  grip_band0 = extrude(band0_plan, 3.80 mm)
+  sketch band1_plan on xy(29.40 mm) { band = circle(d: 5.30 mm) & rect(9.00 mm, 4.20 mm) }
+  grip_band1 = extrude(band1_plan, 3.80 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 2.100 mm, 16.800 mm], z: [0, 1, 0], x: [0, 0, 1])
+}

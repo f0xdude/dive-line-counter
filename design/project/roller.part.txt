@@ -1,0 +1,15 @@
+partdown 3
+part "Pinch roller" {
+  material "PETG"
+  color "#e07a3f"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: the rim and its two 45 degree flanks copy the wheel's groove, so there is no room beside the roller for the line to sit in; either end can go in first
+  sketch half_plan on xz { half = polygon([[0, 0], [3.994 mm, 0], [5.25 mm, 1.256 mm], [5.25 mm, 3.944 mm], [3.994 mm, 5.20 mm], [0, 5.20 mm]]) }
+  body = revolve(half_plan, axis: y)
+  sketch bore_plan on xy { bore = circle(d: 4.6 mm) }
+  pin_bore = cut(bore_plan)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

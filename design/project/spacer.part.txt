@@ -1,0 +1,13 @@
+partdown 3
+part "Pinion spacer" {
+  material "PETG"
+  color "#c9ced6"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: keeps the three pinions one drum apart, so they all slide together
+  sketch ring_plan on xy { ring = circle(d: 9.5 mm) - circle(d: 6.70 mm) }
+  tube = extrude(ring_plan, 10.10 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(tube.start, at: [0, 0])
+}

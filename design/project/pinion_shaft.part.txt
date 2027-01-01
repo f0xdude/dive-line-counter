@@ -1,0 +1,25 @@
+partdown 3
+part "Pinion shaft" {
+  material "PETG"
+  color "#c9ced6"
+  made by print(walls: 6, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: one flat along both diameters lets it print lying down
+  sketch thin_plan on xy { round = circle(d: 6.00 mm) & rect(20 mm, 12.55 mm, center: [0, 3.725 mm]) }
+  shaft = extrude(thin_plan, 88.700 mm)
+  // why: the thick end pulls the pinions out by its shoulder and stays in the end plate's guide through the whole pull
+  sketch fat_plan on xy(72.250 mm) { round = circle(r: 4.60 mm) & rect(20 mm, 12.55 mm, center: [0, 3.725 mm]) }
+  guide_end = extrude(fat_plan, 16.450 mm)
+  // why: the link plate's screw lies in this notch
+  frame notch_way = place(origin: [-10 mm, 2.9 mm, 3.050 mm], z: [-1, 0, 0])
+  screw_notch = hole(notch_way, at: [0, 0], d: 3.5 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame p1 = place(origin: [0, 0, 61.900 mm], z: [0, 0, 1], x: [-0.78801, -0.61566, 0])
+  frame p2 = place(origin: [0, 0, 41.500 mm], z: [0, 0, 1], x: [-0.78801, -0.61566, 0])
+  frame p3 = place(origin: [0, 0, 21.100 mm], z: [0, 0, 1], x: [-0.78801, -0.61566, 0])
+  frame s1 = place(origin: [0, 0, 51.750 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame s2 = place(origin: [0, 0, 31.350 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -2.55 mm, 44.35 mm], z: [0, -1, 0], x: [0, 0, 1])
+}

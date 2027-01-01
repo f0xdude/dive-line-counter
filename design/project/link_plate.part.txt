@@ -1,0 +1,35 @@
+partdown 3
+part "Link plate" {
+  material "PETG"
+  color "#e07a3f"
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: joins the two shafts outside the left wall, so pulling the knob slides the pinions out of the carry teeth
+  // why: the round end is nearly as wide as the knob, so pulling the knob opens no ledge under its rim
+  sketch link_plan on xy { outline = slot(from: [0, 0], to: [23.04 mm, 0], width: 28.00 mm, end_width: 19.00 mm) }
+  link = extrude(link_plan, 6.50 mm)
+  // why: this tube reaches through the wall and pushes the pinions back into mesh
+  sketch tube_plan on xy(6.50 mm) { tube = circle(d: 9.5 mm, center: [23.04 mm, 0]) }
+  push_tube = extrude(tube_plan, 14.700 mm)
+  drum_shaft_hole = hole(link.start, at: [0, 0], d: 12.70 mm)
+  sketch collar_plan on xy(6.50 mm) { seat = circle(r: 8.9 mm) }
+  collar_seat = cut(collar_plan, depth: 2.6 mm)
+  frame pin_way = place(origin: [23.04 mm, 0, -1 mm], z: [0, 0, -1])
+  pinion_shaft_hole = hole(pin_way, at: [0, 0], d: 6.4 mm)
+  // why: one M3 screw lies across a notch in the pinion shaft and locks plate and shaft together
+  sketch way_plan on xy(3.250 mm) { profile = polygon([[25.94 mm, -12 mm], [28.99 mm, -12 mm], [28.99 mm, -7.55 mm], [27.64 mm, -6.20 mm], [27.64 mm, 9.6 mm], [25.94 mm, 9.6 mm]]) }
+  screw_way = cut(way_plan, axis: y, at: 25.94 mm)
+  // why: the screw head sits in this notch, inside the plate's outline, so it clears the guard ring as the plate slides
+  sketch head_plan on xy { notch = rect(6.4 mm, 4 mm, center: [25.94 mm, -9.55 mm]) }
+  head_notch = cut(head_plan)
+  sketch nut_plan on xy { slot = rect(5.8 mm, 2.7 mm, center: [25.94 mm, 4.85 mm]) }
+  nut_slot = cut(nut_plan)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame shaft_seat = place(origin: [0, 0, -8.000 mm], z: [0, 0, 1], x: [-0.61566, 0.78801, 0])
+  frame carrier_seat = place(origin: [23.04 mm, 0, 0.2 mm], z: [0, 0, 1], x: [0, -1, 0])
+  frame screw_seat = place(origin: [25.94 mm, -7.55 mm, 3.250 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame nut_seat = place(origin: [25.94 mm, 3.65 mm, 3.250 mm], z: [0, 1, 0], x: [0, 0, 1])
+  frame print_bed = place(link.start, at: [0, 0])
+}

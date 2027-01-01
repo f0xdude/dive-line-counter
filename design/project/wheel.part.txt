@@ -1,0 +1,42 @@
+partdown 3
+part "Line wheel" {
+  material "PETG"
+  color "#e07a3f"
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+
+  param floor_r = 15.315 mm in 14.665..15.6 mm "Groove radius at the rib tops"
+
+  // why: two teeth turn the next pinion a quarter turn, once per turn of this part
+  sketch seg_plan on xy(0.00 mm) {
+    core = circle(r: 14.00 mm)
+    teeth = turn(gear(20, module: 1.6 mm, backlash: 0.50 mm), 259.0 deg) & circle(r: 17.36 mm) & polygon([[0, 0], [-14.7759 mm, -18.9123 mm], [-10.5209 mm, -21.5711 mm], [-5.8061 mm, -23.2871 mm], [-0.8376 mm, -23.9854 mm]])
+    outline = core + teeth
+  }
+  carry_teeth = extrude(seg_plan, 3.00 mm)
+  // why: the pinion's long teeth ride on this ring, which holds the next drum still between carries
+  sketch lock_plan on xy(3.00 mm) {
+    rim = circle(r: 17.40 mm) - polygon([[0, 0], [-11.6354 mm, -20.9909 mm], [-8.2085 mm, -22.5526 mm], [-4.5794 mm, -23.5591 mm]])
+    core = circle(r: 14.00 mm)
+    teeth = turn(gear(20, module: 1.6 mm, backlash: 0.50 mm), 259.0 deg) & circle(r: 17.36 mm) & polygon([[0, 0], [-14.7759 mm, -18.9123 mm], [-10.5209 mm, -21.5711 mm], [-5.8061 mm, -23.2871 mm], [-0.8376 mm, -23.9854 mm]])
+    outline = rim + core + teeth
+  }
+  lock_ring = extrude(lock_plan, 2.50 mm)
+  // why: bevels steer the pinion's teeth back in when the knob is pushed home
+  ring_lead = chamfer(edges(lock_ring.start, lock_ring.sides), 0.4 mm)
+  tooth_lead = chamfer(edges(carry_teeth.start, carry_teeth.sides), 0.4 mm)
+  // why: one turn pays out 100 mm of a 2 mm line pinched to 1.2 mm, whose middle runs 0.6 mm above the ribs; each 0.16 mm on floor_r is 1 percent
+  sketch groove_plan on xz {
+    half = polygon([[0, 5.3 mm], [14 mm, 5.3 mm], [14 mm, 5.5 mm], [17.40 mm, 5.5 mm], [floor_r - 0.6 mm, 8.185 mm], [floor_r - 0.6 mm, 10.385 mm], [17.40 mm, 28.385 mm - floor_r], [17.40 mm, 16.70 mm], [0, 16.70 mm]])
+  }
+  groove = revolve(groove_plan, axis: y)
+  // why: ribs across the flat floor bite the line
+  sketch rib_plan on xy(7.4 mm) { ribs = spin(rect(1.3 mm, 1.2 mm, center: [0, floor_r - 0.6 mm]), count: 20) }
+  floor_ribs = extrude(rib_plan, 3.6 mm)
+  // why: the wheel runs on the shaft, whose small radius keeps drag low; the recess clears the end plate's boss, and its cone prints with no supports
+  sketch bore_plan on xz { half = polygon([[0, -1 mm], [6.35 mm, -1 mm], [6.35 mm, 8.85 mm], [9.1 mm, 11.6 mm], [9.1 mm, 18 mm], [0, 18 mm]]) }
+  bore = cut(bore_plan, axis: y)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 16.70 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

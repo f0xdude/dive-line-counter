@@ -1,0 +1,25 @@
+partdown 3
+part "Transfer pinion" {
+  material "PETG"
+  color "#f2c230"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // Eight teeth mesh with the drum gear and the two carry teeth
+  sketch full_plan on xy { teeth = gear(8, module: 1.6 mm, shift: 0.4) & circle(r: 8.48 mm) }
+  full_teeth = extrude(full_plan, 7.85 mm)
+  // why: only every other tooth is long; two of them straddle the lock ring and hold the drum still
+  sketch long_plan on xy(7.85 mm) {
+    long_teeth = gear(8, module: 1.6 mm, shift: 0.4) & circle(r: 8.48 mm) & spin(polygon([[0, 0], [11.0866 mm, -4.5922 mm], [11.8973 mm, -1.5663 mm], [11.8973 mm, 1.5663 mm], [11.0866 mm, 4.5922 mm]]), count: 4)
+    core = circle(r: 5.2 mm)
+    outline = long_teeth + core
+  }
+  lock_teeth = extrude(long_plan, 2.35 mm)
+  // why: bevels steer the long teeth back onto the lock ring when the knob is pushed home
+  tooth_lead = chamfer(edges(lock_teeth.end, lock_teeth.sides), 0.4 mm)
+  sketch bore_plan on xy { bore = circle(d: 6.70 mm) }
+  shaft_bore = cut(bore_plan)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(full_teeth.start, at: [0, 0])
+}

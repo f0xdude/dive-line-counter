@@ -1,0 +1,54 @@
+partdown 3
+part "Thumb flap" {
+  material "PETG"
+  color "#f2c230"
+  made by print(walls: 4, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+
+  // Thumb pad; it rests on the roof when there is no line under the rollers
+  sketch pad_plan on xy(-1.8 mm) { pad = polygon([[-40 mm, -10 mm], [0, -10 mm], [0, 14 mm], [-40 mm, 14 mm]], corner: [3 mm, 0, 0, 3 mm]) }
+  pad = extrude(pad_plan, 3.6 mm)
+  // why: no sharp top edge on the pad for line or a glove to catch
+  pad_rim = chamfer(edges(pad.end, pad.sides), 0.8 mm)
+  sketch barrel_plan on xz(-14 mm) { barrel = circle(r: 4.75 mm) }
+  hinge_barrel = extrude(barrel_plan, 24 mm)
+  // why: one closed hood carries both rollers and covers them from above; it is laid out 5.5 degrees off the pad, so the roller pins are level when a 2 mm line is pinched
+  frame hood_base = place(origin: [-13.5374 mm, 0.000 mm, -1.3035 mm], z: [0.995396, 0, 0.095846], x: [0, 1, 0])
+  sketch hood_plan on hood_base {
+    side = polygon([[-9.4 mm, -6.90 mm], [-10 mm, -6.30 mm], [-10 mm, 4.15 mm], [-9.4 mm, 4.75 mm], [13.4 mm, 4.75 mm], [14 mm, 4.15 mm], [14 mm, -5.40 mm], [12.5 mm, -6.90 mm]])
+  }
+  hood = extrude(hood_plan, 12.100 mm)
+  // why: with the flap on the roof the underside follows the wheel's flanges 0.4 mm off, closing the space above the groove beside each roller
+  sketch wheel_plan on yz(0 mm) { room = circle(r: 17.80 mm, center: [0, -23.20 mm]) }
+  wheel_room = cut(wheel_plan, depth: 16 mm)
+  // why: the hood's lower left edge is cut to an arc about the hinge, so it clears the roof's edge by 0.4 mm all the way up
+  sketch swing_plan on xz(-14 mm) { outside = rect(12 mm, 8.5 mm, center: [-14 mm, -7.75 mm]) - circle(r: 14.3 mm) }
+  swing_room = cut(swing_plan)
+  // why: a short ramp up to the hood leaves no step for a thumb, a glove or line to catch on
+  sketch ramp_plan on xz(-14 mm) { wedge = polygon([[-16.8173 mm, 0.9000 mm], [-14.2427 mm, 3.4746 mm], [-12.7886 mm, 3.4401 mm], [-12.7886 mm, 0.9000 mm]]) }
+  hood_ramp = extrude(ramp_plan, 24 mm)
+  // why: each roller sits in its own round pocket, open below and to its outer side, where the line runs in and out; the roof comes down over the roller's outer side, and the web between the pockets ties the two cheeks together
+  frame pocket_base = place(origin: [-5.2408 mm, 0.000 mm, -0.5046 mm], z: [0.995396, 0, 0.095846], x: [0, 1, 0])
+  sketch pocket_plan on pocket_base {
+    front = circle(r: 5.65 mm, center: [-4.55 mm, -1.9159 mm]) + polygon([[-7.3600 mm, 2.9512 mm], [-26.4126 mm, -8.0488 mm], [-20.7926 mm, -17.7830 mm], [-1.7400 mm, -6.7830 mm]])
+    back = circle(r: 5.65 mm, center: [8.55 mm, -3.1847 mm]) + polygon([[11.3600 mm, 1.6824 mm], [30.4126 mm, -9.3176 mm], [24.7926 mm, -19.0518 mm], [5.7400 mm, -8.0518 mm]])
+    room = front + back
+  }
+  roller_pockets = cut(pocket_plan, depth: 5.800 mm)
+  frame front_pin_way = place(origin: [-13.3538 mm, -4.550 mm, -3.2106 mm], z: [-0.995396, 0, -0.095846], x: [0, 1, 0])
+  front_pin_hole = hole(front_pin_way, at: [0, 0], d: 4.2 mm, depth: 9.850 mm)
+  frame back_pin_way = place(origin: [-13.2321 mm, 8.550 mm, -4.4735 mm], z: [-0.995396, 0, -0.095846], x: [0, 1, 0])
+  back_pin_hole = hole(back_pin_way, at: [0, 0], d: 4.2 mm, depth: 9.850 mm)
+  frame hinge_way = place(origin: [0, -10 mm, 0], z: [0, -1, 0])
+  hinge_hole = hole(hinge_way, at: [0, 0], d: 5.7 mm)
+  // Grooves for the thumb
+  sketch grip_plan on xy(1.8 mm) { grooves = repeat(rect(1.6 mm, 18 mm, center: [-36 mm, 2 mm], corner: 0.6 mm), at: [[0, 0], [4 mm, 0], [8 mm, 0], [12 mm, 0], [16 mm, 0]]) }
+  thumb_grip = cut(grip_plan, depth: 0.8 mm)
+
+  frame hinge = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame roller_front_seat = place(origin: [-10.5318 mm, -4.550 mm, -2.9389 mm], z: [0.995396, 0, 0.095846], x: [-0.095846, 0, 0.995396])
+  frame roller_back_seat = place(origin: [-10.4102 mm, 8.550 mm, -4.2018 mm], z: [0.995396, 0, 0.095846], x: [-0.095846, 0, 0.995396])
+  frame pin_front_seat = place(origin: [-13.3538 mm, -4.550 mm, -3.2106 mm], z: [0.995396, 0, 0.095846], x: [-0.095846, 0, 0.995396])
+  frame pin_back_seat = place(origin: [-13.2321 mm, 8.550 mm, -4.4735 mm], z: [0.995396, 0, 0.095846], x: [-0.095846, 0, 0.995396])
+  frame print_bed = place(origin: [-25 mm, 14 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

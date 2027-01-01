@@ -1,0 +1,51 @@
+partdown 3
+part "End plate" {
+  material "PETG"
+  color "#1f6f8b"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: the outline carries both hinge ears and a ramp behind them, so line sliding forward along the right edge rides up over the hinge instead of stopping against it
+  sketch slab_plan on yz(35.750 mm) { outline = polygon([[-21.4000 mm, -26.7000 mm], [30.6000 mm, -26.7000 mm], [30.6000 mm, 13.0000 mm], [18.8000 mm, 27.9500 mm], [14.3000 mm, 27.9500 mm], [14.3000 mm, 18.0000 mm], [-10.3000 mm, 18.0000 mm], [-10.3000 mm, 27.9500 mm], [-14.8000 mm, 27.9500 mm], [-14.8000 mm, 15.4600 mm], [-21.4000 mm, 8.8600 mm]], corner: [6 mm, 6 mm, 2 mm, 0 mm, 0 mm, 0.4 mm, 0.4 mm, 0 mm, 1 mm, 1 mm, 4 mm]) }
+  slab = extrude(slab_plan, 5 mm)
+  right_rim = chamfer(edges(slab.end, slab.sides), 1.2 mm)
+  // why: rounds the top of the ears and the ramp to the hinge's own radius, with a 45 degree flank that prints from the bed without supports
+  sketch crown_plan on xz(14.80 mm) { waste = rect(8 mm, 6 mm, center: [37.750 mm, 26.200 mm]) - (circle(r: 4.75 mm, center: [36.0000 mm, 23.2000 mm]) + polygon([[36.0000 mm, 22.2000 mm], [41.7500 mm, 22.2000 mm], [41.7500 mm, 24.1675 mm], [39.3588 mm, 26.5588 mm], [36.0000 mm, 26.5588 mm]])) }
+  crown = cut(crown_plan)
+  // why: this boss keeps hold of the drum shaft's end while the knob is pulled out
+  sketch journal_plan on yz(35.750 mm) { boss = circle(r: 8.5 mm) }
+  shaft_boss = extrude(journal_plan, 5 mm, down: true)
+  // why: long guide for the pinion shaft, which slides 5.8 mm; cut back where the wheel passes
+  sketch guide_plan on yz(35.750 mm) { boss = circle(r: 7 mm, center: [18.1558 mm, -14.1848 mm]) - circle(r: 17.9 mm) }
+  shaft_guide = extrude(guide_plan, 7.75 mm, down: true)
+  // why: the ears reach inward over the bay to carry the flap; a sloping gusset under each one leaves no ledge for line to hook under
+  sketch nose_plan_back on xz(-18.80 mm) {
+    round = (circle(r: 4.75 mm, center: [36.0000 mm, 23.2000 mm]) + rect(4.9 mm, 4.75 mm, center: [33.700 mm, 20.825 mm])) & rect(8 mm, 20 mm, center: [31.900 mm, 23.20 mm])
+    gusset = polygon([[31.2500 mm, 18.4500 mm], [35.7500 mm, 15.0000 mm], [35.9000 mm, 15.0000 mm], [35.9000 mm, 18.6000 mm], [31.2500 mm, 18.6000 mm]])
+    outline = round + gusset
+  }
+  nose_back = extrude(nose_plan_back, 4.5 mm)
+  sketch nose_plan_front on xz(10.30 mm) {
+    round = (circle(r: 4.75 mm, center: [36.0000 mm, 23.2000 mm]) + rect(4.9 mm, 4.75 mm, center: [33.700 mm, 20.825 mm])) & rect(8 mm, 20 mm, center: [31.900 mm, 23.20 mm])
+    gusset = polygon([[31.2500 mm, 18.4500 mm], [35.7500 mm, 15.0000 mm], [35.9000 mm, 15.0000 mm], [35.9000 mm, 18.6000 mm], [31.2500 mm, 18.6000 mm]])
+    outline = round + gusset
+  }
+  nose_front = extrude(nose_plan_front, 4.5 mm)
+  // why: the two ear faces that look outward get a bevel; the faces beside the flap stay square so the 0.3 mm gap stays even
+  front_nose_rim = chamfer(edges(near: [33 mm, -14.8 mm, 26.883 mm]) + edges(near: [31.25 mm, -14.8 mm, 21 mm]) + edges(near: [33.5 mm, -14.8 mm, 16.725 mm]), 0.6 mm)
+  back_nose_rim = chamfer(edges(near: [33 mm, 18.8 mm, 26.883 mm]) + edges(near: [31.25 mm, 18.8 mm, 21 mm]) + edges(near: [33.5 mm, 18.8 mm, 16.725 mm]), 0.6 mm)
+  frame hinge_way = place(origin: [36.000 mm, -15.5 mm, 23.20 mm], z: [0, -1, 0])
+  hinge_hole = hole(hinge_way, at: [0, 0], d: 5.2 mm, depth: 34.3 mm)
+  // why: a 2.5 mm rod through this small hole pushes the hinge pin back out
+  knock_out_hole = hole(hinge_way, at: [0, 0], d: 2.6 mm)
+  drum_shaft_hole = hole(slab.end, at: [0, 0], d: 12.70 mm)
+  pinion_shaft_hole = hole(slab.end, at: [18.1558 mm, -14.1848 mm], d: 9.9 mm)
+  screw_holes = hole(slab.end, at: [[-15.5600 mm, -15.5600 mm], [23.9000 mm, 7.5000 mm]], d: 3.4 mm, countersink_d: 6.4 mm)
+
+  frame origin0 = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame hinge = place(origin: [36.000 mm, 0, 23.20 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame hinge_pin_seat = place(origin: [36.000 mm, -14.8 mm, 23.20 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame screw_1 = place(origin: [40.750 mm, -15.560 mm, -15.560 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame screw_2 = place(origin: [40.750 mm, 23.900 mm, 7.500 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [40.750 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+}

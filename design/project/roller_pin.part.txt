@@ -1,0 +1,16 @@
+partdown 3
+part "Roller pin" {
+  material "PETG"
+  color "#c9ced6"
+  made by print(walls: 6, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: two flats let it print lying down, with its layers running along the pin
+  sketch pin_plan on xy { round = circle(d: 4.00 mm) & rect(8.00 mm, 3.40 mm) }
+  pin_body = extrude(pin_plan, 9.60 mm)
+  // rough: slightly fatter bands are the push fit; sand them if tight
+  sketch band0_plan on xy(0.30 mm) { band = circle(d: 4.30 mm) & rect(8.00 mm, 3.40 mm) }
+  grip_band0 = extrude(band0_plan, 2.00 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 1.700 mm, 4.800 mm], z: [0, 1, 0], x: [0, 0, 1])
+}

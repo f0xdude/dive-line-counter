@@ -1,0 +1,30 @@
+Cave Line Counter, compact reset-shaft version: print set
+22 printed pieces from 16 files. The number at the end of each file name is how many to print.
+Every STL already lies on its print face. An STL carries no settings, so set these in the slicer.
+cave-line-counter-print-set.3mf holds all 22 pieces laid out, with these settings in it.
+Material: PETG or PCTG, 0.4 mm nozzle, 0.2 mm layers. No part is meant to need supports.
+Also needed: 4 stainless M3 x 16 countersunk screws (ISO 10642) and 4 stainless M3 nuts (ISO 4032).
+
+File                        Qty  Walls  Infill
+01-body-x1.stl               1     4     30 %
+02-end-plate-x1.stl          1     4     40 %
+03-line-wheel-x1.stl         1     4     60 %
+04-drum-x2.stl               2     4     40 %   tenths and metres drums
+05-drum-tens-x1.stl          1     4     40 %
+06-pinion-x3.stl             3     4    100 %
+07-spacer-x2.stl             2     3    100 %
+08-reset-shaft-x1.stl        1     6    100 %
+09-pinion-shaft-x1.stl       1     6    100 %
+10-link-plate-x1.stl         1     4     60 %
+11-knob-guard-x1.stl         1     4     60 %
+12-knob-x1.stl               1     4     40 %
+13-thumb-flap-x1.stl         1     4     50 %
+14-roller-x2.stl             2     4    100 %
+15-roller-pin-x2.stl         2     6    100 %
+16-hinge-pin-x1.stl          1     6    100 %
+
+Assembly, reset, bench checks and known limits are in the build guide (docs folder).
+
+Untested design. Nothing about it has been proven on a wet line, in water or on a dive. Prove it in
+a pool or open water first, never leave it clipped on a guideline, never pull on the line with it,
+and have someone qualified check the finished tool before it is used on a dive.

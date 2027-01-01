@@ -1,0 +1,97 @@
+partdown 3
+part "Body" {
+  material "PETG"
+  color "#1f6f8b"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  param wall = 3 mm "Shell wall"
+
+  // Rounded shell with a solid left wall; it prints standing on that wall
+  sketch shell_plan on yz(-41.950 mm) { outline = polygon([[-21.4000 mm, -26.7000 mm], [30.6000 mm, -26.7000 mm], [30.6000 mm, 21.4000 mm], [-8.8600 mm, 21.4000 mm], [-21.4000 mm, 8.8600 mm]], corner: [6 mm, 6 mm, 6 mm, 4 mm, 4 mm]) }
+  shell = extrude(shell_plan, 77.700 mm)
+  // why: a bevel on the bed edge hides the first layer's flare and leaves no sharp rim for line to catch
+  left_rim = chamfer(edges(shell.start, shell.sides), 1.2 mm)
+  sketch cavity_plan on yz(35.750 mm) { inner = polygon([[-18.4000 mm, -23.7000 mm], [27.6000 mm, -23.7000 mm], [27.6000 mm, 18.4000 mm], [-7.6200 mm, 18.4000 mm], [-18.4000 mm, 7.6200 mm]], corner: [3 mm, 3 mm, 3 mm, 2 mm, 2 mm]) }
+  cavity = cut(cavity_plan, depth: 69.800 mm)
+  // why: the solid corner carries the lanyard hole clear of the drums
+  sketch lanyard_plan on yz(-34.050 mm) { block = polygon([[27.8 mm, 18.6 mm], [27.8 mm, 5.3 mm], [14.5 mm, 18.6 mm]]) }
+  lanyard_block = extrude(lanyard_plan, 12 mm)
+  // why: two corner ribs take the end plate's M3 screws and trap their nuts
+  sketch rib_plan on yz(-34.050 mm) {
+    front = polygon([[-18.6 mm, -8.27 mm], [-18.6 mm, -23.9 mm], [-2.97 mm, -23.9 mm]])
+    back = rect(7.1 mm, 10.3 mm, center: [24.35 mm, 7.35 mm])
+    outline = front + back
+  }
+  screw_ribs = extrude(rib_plan, 69.800 mm)
+  // why: the left pinion stops here, which ends the pull at 5.8 mm
+  sketch pad_plan on yz(-34.050 mm) { pad = circle(r: 8 mm, center: [18.1558 mm, -14.1848 mm]) }
+  pull_stop = extrude(pad_plan, 1.1 mm)
+  // why: the tens drum's neck runs in this recess, so the drum needs no bearing land at its open end
+  sketch neck_plan on yz(-34.050 mm) { seat = circle(r: 13.4 mm) }
+  neck_seat = cut(neck_plan, depth: 2.6 mm)
+  sketch lug_room_plan on yz(-34.050 mm) { room = circle(r: 10.40 mm) }
+  lug_room = cut(lug_room_plan, depth: 5.7 mm)
+  // why: the knob's lug turns a quarter turn between the two ends of this block; at one end it lines up with the keyhole and can be pulled
+  sketch stop_plan on yz(-39.750 mm) { block = polygon([[0, 0], [-12.8871 mm, -5.4702 mm], [-11.4851 mm, -8.0058 mm], [-9.5912 mm, -10.1985 mm], [-7.2864 mm, -11.9544 mm], [-4.6697 mm, -13.1983 mm], [-1.8529 mm, -13.8768 mm], [1.0433 mm, -13.9611 mm], [3.8948 mm, -13.4473 mm], [6.5794 mm, -12.3576 mm], [8.9823 mm, -10.7387 mm], [11.0004 mm, -8.6597 mm], [12.5474 mm, -6.2099 mm], [13.5570 mm, -3.4941 mm], [13.9859 mm, -0.6287 mm], [13.8158 mm, 2.2637 mm], [13.0539 mm, 5.0591 mm], [11.7330 mm, 7.6379 mm], [9.9095 mm, 9.8895 mm], [7.6616 mm, 11.7175 mm], [5.0855 mm, 13.0437 mm]]) & circle(r: 9.9 mm) }
+  // why: it ends 2.5 mm short of the drum, because the tens peg sweeps through there during the reset turn
+  turn_stop = extrude(stop_plan, 3.2 mm)
+  frame shaft_way = place(origin: [-41.950 mm, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  shaft_hole = hole(shaft_way, at: [0, 0], d: 12.70 mm, depth: 8.1 mm)
+  // why: pegs and lug go through this keyhole only with the knob's arrow straight up
+  sketch key_plan on yz(-39.750 mm) { slot = polygon([[0, 0], [5.0855 mm, 13.0437 mm], [2.5873 mm, 13.7588 mm], [-0.0000 mm, 14.0000 mm], [-2.5873 mm, 13.7588 mm], [-5.0855 mm, 13.0437 mm]]) & circle(r: 10.40 mm) }
+  keyhole = cut(key_plan, depth: 2.3 mm)
+  frame tube_way = place(origin: [-41.950 mm, 18.1558 mm, -14.1848 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  tube_hole = hole(tube_way, at: [0, 0], d: 10.2 mm, depth: 9.5 mm)
+
+  // why: the line drops onto the wheel through this open bay; the walls stay below the line
+  sketch bay_plan on xz { open = polygon([[21.850 mm, 12.50 mm], [70 mm, 12.50 mm], [70 mm, 40 mm], [19.450 mm, 40 mm], [19.450 mm, 21.4 mm], [21.850 mm, 19 mm]], corner: [3 mm, 0, 0, 0, 0, 0]) }
+  line_bay = cut(bay_plan)
+  // why: bevelled rims around the bay and the window leave no sharp corner for a loose line to catch on
+  bay_rim = chamfer(edges(line_bay.walls, shell.sides), 1 mm)
+  // One slanted window for the three digits
+  frame win = place(origin: [-10 mm, -15.132 mm, 15.132 mm], z: [0, -0.70711, 0.70711], x: [1, 0, 0])
+  sketch window_plan on win { opening = rect(48 mm, 9.6 mm, corner: 2 mm) }
+  window = cut(window_plan, depth: 6 mm)
+  window_rim = chamfer(edges(window.walls, shell.sides), 0.8 mm)
+  decimal_point = hole(win, at: [8.100 mm, -6.3 mm], d: 2.2 mm, depth: 0.8 mm)
+  frame lanyard_way = place(origin: [-28 mm, 19.1 mm, 21.4 mm], z: [0, -0.70711, 0.70711])
+  lanyard_hole = hole(lanyard_way, at: [0, 0], d: 5.5 mm)
+  // Screw holes and nut slots for the end plate
+  frame end_face = place(origin: [35.750 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  plate_screws = hole(end_face, at: [[-15.5600 mm, -15.5600 mm], [23.9000 mm, 7.5000 mm]], d: 3.4 mm, depth: 13 mm)
+  sketch nut_plan on yz(32.150 mm) {
+    front = rect(7.8 mm, 5.8 mm, center: [-15.13 mm, -15.13 mm], turn: 45 deg)
+    back = rect(6.5 mm, 5.8 mm, center: [23.95 mm, 7.5 mm])
+  }
+  nut_slots = cut(nut_plan, depth: 2.8 mm)
+  // why: the knob guard's two tabs push into these slots; they miss every recess inside the wall
+  sketch guard_slot_plan on yz(-34.050 mm) {
+    back = rect(7.60 mm, 2.40 mm, center: [19.0772 mm, 1.6779 mm], turn: -49.263 deg)
+    front = rect(7.60 mm, 2.40 mm, center: [2.9871 mm, -18.9164 mm], turn: -26.737 deg)
+  }
+  guard_slots = cut(guard_slot_plan, depth: 7.90 mm)
+  // why: the reading counts up when the counter moves along the line the way this arrow points, toward the back, away from the window; its 45 degree flanks print on the upright roof with no supports and give a loose line nothing to hook on
+  frame roof_face = place(origin: [-15.00 mm, 9.00 mm, 21.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  sketch arrow_plan on roof_face { arrow = polygon([[-3.0000 mm, -14.0000 mm], [3.0000 mm, -14.0000 mm], [3.0000 mm, 3.0000 mm], [7.5000 mm, 3.0000 mm], [0.0000 mm, 14.0000 mm], [-7.5000 mm, 3.0000 mm], [-3.0000 mm, 3.0000 mm]], corner: [1.2 mm, 1.2 mm, 0 mm, 1.2 mm, 2 mm, 1.2 mm, 0 mm]) }
+  count_up_arrow = extrude(arrow_plan, 0.80 mm, draft: 45 deg)
+  // why: the name is sunk into the back wall, not raised, so it cannot wear off or catch line, and it needs no supports
+  frame back_face = place(origin: [-3.10 mm, 30.6 mm, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch label_plan on back_face {
+    name = text("Cave Line Counter", height: 5.0 mm, font: bold, at: [0, -1.50 mm], align: center)
+    maker = text("by Andrey Manolov", height: 4.5 mm, font: bold, at: [0, -10.50 mm], align: center)
+    site = text("www.manolov.tech", height: 4.5 mm, font: bold, at: [0, -19.00 mm], align: center)
+  }
+  name_label = cut(label_plan, depth: 0.6 mm)
+
+  frame origin0 = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame ax_tens = place(origin: [-36.050 mm, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+  frame ax_metres = place(origin: [-22.050 mm, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+  frame ax_tenths = place(origin: [-1.650 mm, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+  frame ax_wheel = place(origin: [18.750 mm, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+  frame ax_link = place(origin: [-48.450 mm, 0, 0], z: [1, 0, 0], x: [0, 0.78801, -0.61566])
+  frame ax_guard = place(origin: [-41.950 mm, 0, 0], z: [-1, 0, 0], x: [0, 0.78801, -0.61566])
+  frame nut_1 = place(origin: [29.450 mm, -15.560 mm, -15.560 mm], z: [1, 0, 0], x: [0, 0.70711, 0.70711])
+  frame nut_2 = place(origin: [29.450 mm, 23.900 mm, 7.500 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [-41.950 mm, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+}
