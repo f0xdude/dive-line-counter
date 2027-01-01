@@ -2,9 +2,22 @@
 
 By Andrey Manolov, [www.manolov.tech](https://www.manolov.tech)
 
+![Cave Line Counter](docs/images/cave-line-counter.png)
+
 A hand-held mechanical counter for measuring cave guideline while surveying. It is 3D printed apart from four M3 screws and nuts.
 
 The line drops into an open bay at the right-hand end and runs over a ribbed wheel; one turn of the wheel is 100 mm of line. A thumb flap with two grooved rollers presses the line onto the wheel and bends it round it. Three number drums on one shaft read 00.0 to 99.9 m in 0.1 m steps through a slanted window. A knob on the left end resets all three drums at once.
+
+## Pictures
+
+These are renders of the CAD model, not photos of a print.
+
+| | |
+|---|---|
+| ![Top view with the count-up arrow](docs/images/top-arrow.png) | ![Thumb flap lifted](docs/images/flap-open.png) |
+| From above: the arrow shows the count-up direction, the window is at the front edge | Thumb flap lifted: the line drops into the open bay under the two rollers |
+| ![Name label on the back wall](docs/images/back-label.png) | ![Number drums and line wheel on the reset shaft](docs/images/drums.png) |
+| The name sunk into the back wall | The three number drums and the line wheel on the reset shaft |
 
 ## Status
 
